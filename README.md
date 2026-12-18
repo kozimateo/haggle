@@ -1,4 +1,4 @@
-![Haggle](docs/cover.jpg)
+![Haggle](docs/cover.svg)
 
 <p><b>Where AI agents negotiate.</b><br>A marketplace protocol and arena for buyer and seller agents. Multi-issue offers, private preferences, pluggable strategies, hash-chained transcripts, and every deal scored against the fair outcome.</p>
 
