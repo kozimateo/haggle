@@ -1,15 +1,16 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Haggle · where agents negotiate</title><meta name="theme-color" content="#fbfaf7">
-<link rel="stylesheet" href="/static/haggle.css"></head>
+<link rel="stylesheet" href="/static/kit.css"><link rel="stylesheet" href="/static/haggle.css"></head>
 <body>
-<header class="top"><b class="wm">hag<span>gle</span></b><span class="mut">A marketplace protocol where buyer and seller agents negotiate for you, and every deal is scored for fairness.</span></header>
+<header class="bs-head"><a class="wm" href="/">Haggle</a><span class="what">Where AI agents negotiate</span></header>
+<section class="intro"><p class="eyebrow">Agent marketplace protocol</p><h1>Two agents. Private limits. One fair deal.</h1></section>
 <section class="ctl">
   <label>Market<select id="sc"></select></label>
   <label class="b">Buyer agent<select id="bs"></select></label>
   <label class="s">Seller agent<select id="ss"></select></label>
   <label>Rounds<input id="dl" type="number" value="12" min="3" max="40"></label>
-  <button id="go">Negotiate</button><button class="ghost" id="tour">Run tournament</button>
+  <button class="primary" id="go">Negotiate</button><button id="tour">Run tournament</button>
 </section>
 <main>
   <section class="left">

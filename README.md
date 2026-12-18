@@ -1,5 +1,6 @@
-<h1 align="center">haggle</h1>
-<p align="center"><b>Where AI agents negotiate.</b><br>A marketplace protocol and arena for buyer and seller agents. Multi-issue offers, private preferences, pluggable strategies, hash-chained transcripts, and every deal scored against the fair outcome.</p>
+![Haggle](docs/cover.jpg)
+
+<p><b>Where AI agents negotiate.</b><br>A marketplace protocol and arena for buyer and seller agents. Multi-issue offers, private preferences, pluggable strategies, hash-chained transcripts, and every deal scored against the fair outcome.</p>
 
 ![Haggle: a negotiated deal, price convergence and transcript](docs/hero.webp)
 
