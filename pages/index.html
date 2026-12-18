@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Haggle · where agents negotiate</title><meta name="theme-color" content="#fbfaf7">
+<link rel="stylesheet" href="/static/haggle.css"></head>
+<body>
+<header class="top"><b class="wm">hag<span>gle</span></b><span class="mut">A marketplace protocol where buyer and seller agents negotiate for you, and every deal is scored for fairness.</span></header>
+<section class="ctl">
+  <label>Market<select id="sc"></select></label>
+  <label class="b">Buyer agent<select id="bs"></select></label>
+  <label class="s">Seller agent<select id="ss"></select></label>
+  <label>Rounds<input id="dl" type="number" value="12" min="3" max="40"></label>
+  <button id="go">Negotiate</button><button class="ghost" id="tour">Run tournament</button>
+</section>
+<main>
+  <section class="left">
+    <div class="result" id="res"></div>
+    <figure class="fig"><figcaption>Price over rounds</figcaption><svg id="conv" viewBox="0 0 640 260" role="img" aria-label="Offers converging"></svg></figure>
+    <figure class="fig"><figcaption>Utility space: the Pareto frontier of deals both sides can accept (grey), each offer (colour), the fair Nash point and the deal</figcaption><svg id="util" viewBox="0 0 640 300" role="img" aria-label="Utility space"></svg></figure>
+  </section>
+  <aside class="chat"><h2>Transcript <span id="ver" class="mut"></span></h2><div id="tx"></div></aside>
+</main>
+<section class="tourn" id="tsec" hidden><h2>Tournament: buyer share / seller share by strategy pair</h2><div id="tm"></div><p class="mut small">Rows: buyer strategy. Columns: seller strategy. Each cell shows the buyer's share of value, the seller's share, and efficiency against the fair point.</p></section>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const api = async (u, b) => (await fetch(u, b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : {})).json();
+const fmt = t => !t ? "" : [`€${Math.round(t.price).toLocaleString()}`, t.delivery_days != null ? `${Math.round(t.delivery_days)} days` : "", t.warranty_months != null ? `${Math.round(t.warranty_months)} mo warranty` : ""].filter(Boolean).join(" · ");
+api("/api/scenarios").then(s => { $("#sc").innerHTML = Object.entries(s).filter(([k]) => k[0] !== "_").map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+  const o = s._styles.map(x => `<option>${x}</option>`).join(""); $("#bs").innerHTML = o; $("#ss").innerHTML = o; $("#bs").value = "tit-for-tat"; $("#ss").value = "boulware"; go(); });
+const body = () => ({ scenario: $("#sc").value, buyer: $("#bs").value, seller: $("#ss").value, deadline: +$("#dl").value });
+async function go() { draw(await api("/api/run", body())); }
+$("#go").onclick = go;
+$("#tour").onclick = async () => { $("#tsec").hidden = false; $("#tm").innerHTML = "<p class='mut'>16 negotiations…</p>"; const t = await api("/api/tournament", body());
+  $("#tm").innerHTML = `<table><tr><th></th>${t.styles.map(s => `<th class="s">${s}</th>`).join("")}</tr>` + t.styles.map(b => `<tr><th class="b">${b}</th>` + t.styles.map(s => {
+    const c = t.cells.find(x => x.buyer === b && x.seller === s);
+    return c.agreed ? `<td style="--ub:${c.ub};--us:${c.us}"><div class="split"><i class="bb"></i><i class="sb"></i></div><b>${Math.round(c.ub * 100)} / ${Math.round(c.us * 100)}</b><span>${c.efficiency}% · ${c.rounds} rds</span></td>` : `<td class="nd">no deal</td>`; }).join("") + `</tr>`).join("") + `</table>`;
+  $("#tsec").scrollIntoView({ behavior: "smooth" }); };
+function draw(r) {
+  $("#res").innerHTML = r.agreed ? `<div class="deal"><span class="k">Deal in ${r.rounds} rounds</span><h1>${esc(fmt(r.deal))}</h1><p class="mut">${esc(r.item)}</p>
+      <div class="meters"><div><span>Buyer got</span><b class="bc">${Math.round(r.utility.buyer * 100)}%</b></div><div><span>Seller got</span><b class="sc">${Math.round(r.utility.seller * 100)}%</b></div><div><span>Efficiency vs fair point</span><b>${r.efficiency}%</b></div><div><span>Fair (Nash) deal</span><b class="small2">${esc(fmt(r.nash.terms))}</b></div></div></div>`
+    : `<div class="deal none"><span class="k">${r.zopa ? "No deal before the deadline" : "No overlap: no deal was possible"}</span><h1>Walked away</h1><p class="mut">${esc(r.item)}. ${r.zopa ? "A deal existed; the strategies ran out of time." : "The buyer's limit is below the seller's floor on every term."}</p></div>`;
+  // convergence
+  const O = r.offers, P = O.map(o => o.price), lo = Math.min(...P), hi = Math.max(...P), R = r.rounds || 1, X = i => 40 + (i - 1) / Math.max(1, R - 1) * 580, Y = p => 20 + (hi - p) / Math.max(1, hi - lo) * 200;
+  const line = side => O.filter(o => o.side === side).map(o => `${X(o.round).toFixed(1)},${Y(o.price).toFixed(1)}`).join(" ");
+  let s = [0, .5, 1].map(f => { const p = lo + (hi - lo) * f; return `<line x1="40" x2="620" y1="${Y(p)}" y2="${Y(p)}" class="gl"/><text x="34" y="${Y(p) + 4}" class="ax" text-anchor="end">€${Math.round(p)}</text>`; }).join("");
+  s += `<polyline points="${line("seller")}" class="sl"/><polyline points="${line("buyer")}" class="bl"/>` + O.map(o => `<circle cx="${X(o.round)}" cy="${Y(o.price)}" r="4" class="${o.side === "buyer" ? "bd" : "sd"}"/>`).join("");
+  if (r.deal) s += `<line x1="40" x2="620" y1="${Y(r.deal.price)}" y2="${Y(r.deal.price)}" class="dealline"/><text x="620" y="${Y(r.deal.price) - 6}" text-anchor="end" class="dt">deal €${Math.round(r.deal.price)}</text>`;
+  s += `<text x="40" y="252" class="ax">round 1</text><text x="620" y="252" class="ax" text-anchor="end">round ${R}</text><text x="120" y="252" class="lg b">● buyer offers</text><text x="250" y="252" class="lg s">● seller asks</text>`;
+  $("#conv").innerHTML = s;
+  // utility space
+  const UX = u => 50 + u * 560, UY = u => 270 - u * 240;
+  let u = `<line x1="50" y1="270" x2="610" y2="270" class="gl"/><line x1="50" y1="20" x2="50" y2="270" class="gl"/><text x="610" y="290" class="ax" text-anchor="end">buyer utility →</text><text x="58" y="14" class="ax">seller utility ↑</text>`;
+  if (r.pareto.length) u += `<polyline points="${r.pareto.map(p => `${UX(p.b)},${UY(p.s)}`).join(" ")}" class="pf"/>` + r.pareto.map(p => `<circle cx="${UX(p.b)}" cy="${UY(p.s)}" r="2.5" class="pp"/>`).join("");
+  u += O.map(o => `<circle cx="${UX(o.ub)}" cy="${UY(o.us)}" r="3.5" class="${o.side === "buyer" ? "bd" : "sd"}" opacity=".55"/>`).join("");
+  if (r.nash) u += `<g transform="translate(${UX(r.nash.b)},${UY(r.nash.s)})"><rect x="-6" y="-6" width="12" height="12" class="nash"/><text x="10" y="-8" class="dt">fair point</text></g>`;
+  if (r.agreed) u += `<g transform="translate(${UX(r.utility.buyer)},${UY(r.utility.seller)})"><circle r="9" class="dealpt"/><text x="12" y="18" class="dt">deal</text></g>`;
+  $("#util").innerHTML = u;
+  $("#ver").textContent = r.verified ? "· hash chain verified" : "· chain broken";
+  $("#tx").innerHTML = r.transcript.map(m => `<div class="m ${m.from} ${m.type}"><div class="mh"><b>${m.from}</b><span>round ${m.round} · ${m.type}</span></div>
+    <p>${m.type === "offer" ? esc(fmt(m.terms)) : m.type === "accept" ? "✓ Accepts " + esc(fmt(m.terms)) : esc(m.note)}</p><code>${m.hash.slice(0, 16)}</code></div>`).join("");
+}
+</script>
+</body></html>
