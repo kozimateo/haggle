@@ -1,35 +1,305 @@
 /* Haggle on the shared kit. Two sides, two colours: buyer blue, seller point. */
-:root { --buy: #7fa3e6; --sell: var(--point); }
-.intro { padding: clamp(28px, 5vh, 56px) max(16px, 6vw) 0; } .intro h1 { max-width: 16ch; }
-.ctl { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; padding: 6px max(16px, 6vw) 22px; border-bottom: 1px solid var(--line); }
-label { display: grid; gap: 6px; } label.b { color: var(--buy); } label.s { color: var(--sell); } input { width: 84px; }
-main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 22px; padding: 22px max(16px, 6vw); }
-.deal { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 22px 24px; }
-.deal .k { font: 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--good); } .deal.none .k { color: var(--bad); }
-.deal h1 { font-size: clamp(32px, 4.4vw, 58px); margin: 8px 0 4px; } .mut { color: var(--muted); } .small { font-size: 13px; }
-.meters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; } .meters div { border-top: 1px solid var(--line); padding-top: 10px; }
-.meters span { display: block; font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-.meters b { font: 400 34px/1.05 var(--font); letter-spacing: -.06em; } .meters b.small2 { font-size: 15px; letter-spacing: -.01em; }
-.bc { color: var(--buy); } .sc { color: var(--sell); }
-.fig { margin: 18px 0 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
-figcaption { font: 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; } .fig svg { width: 100%; display: block; }
-.gl { stroke: #26272b; } .ax { font: 11px var(--mono); fill: var(--faint); } .lg { font: 11.5px var(--mono); } .lg.b { fill: var(--buy); } .lg.s { fill: var(--sell); }
-.bl, .sl { fill: none; stroke-width: 2; } .bl { stroke: var(--buy); } .sl { stroke: var(--sell); } .bd { fill: var(--buy); } .sd { fill: var(--sell); }
-.dealline { stroke: var(--paper); stroke-dasharray: 3 4; } .dt { font: 12px var(--mono); fill: var(--paper); }
-.pf { fill: none; stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 3; } .pp { fill: var(--line-2); } .nash { fill: var(--bg); stroke: var(--paper); stroke-width: 1.5; } .dealpt { fill: var(--paper); stroke: var(--bg); stroke-width: 3; }
-.chat { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; max-height: calc(100vh - 120px); overflow: auto; position: sticky; top: 16px; }
-.chat h2 { font-size: 19px; } .chat h2 span { font: 11px var(--mono); letter-spacing: .04em; }
-.m { max-width: 88%; border-radius: 8px; padding: 9px 12px; margin-bottom: 8px; border: 1px solid; }
-.m.seller { border-color: color-mix(in srgb, var(--sell) 45%, transparent); background: color-mix(in srgb, var(--sell) 8%, transparent); margin-left: auto; }
-.m.buyer { border-color: color-mix(in srgb, var(--buy) 45%, transparent); background: color-mix(in srgb, var(--buy) 8%, transparent); }
-.m.accept { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); } .m.walk { border-color: var(--bad); }
-.mh { display: flex; justify-content: space-between; gap: 10px; font: 10.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); } .mh b { font-weight: 400; color: var(--paper); }
-.m p { margin: 3px 0; font-size: 14.5px; } .m code { font: 10px var(--mono); color: var(--faint); }
-.tourn { padding: 6px max(16px, 6vw) 60px; } table { border-collapse: separate; border-spacing: 6px; max-width: 1000px; }
-th { border: 0; } th.b { color: var(--buy); } th.s { color: var(--sell); }
-td { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; } td b { display: block; font: 400 22px var(--font); letter-spacing: -.05em; } td span { font: 11px var(--mono); color: var(--faint); }
-tr:hover td:first-child { box-shadow: none; }
-.split { display: flex; height: 3px; overflow: hidden; margin-bottom: 8px; background: #26272b; } .split .bb { background: var(--buy); flex: var(--ub); } .split .sb { background: var(--sell); flex: var(--us); }
-td.nd { color: var(--bad); font: 12px var(--mono); }
-@media (max-width: 1000px) { main { grid-template-columns: 1fr; } .chat { position: static; max-height: none; } .meters { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .tourn { overflow-x: auto; } }
+:root {
+  --buy: #7fa3e6;
+  --sell: var(--point);
+}
+.intro {
+  padding: clamp(28px, 5vh, 56px) max(16px, 6vw) 0;
+}
+.intro h1 {
+  max-width: 16ch;
+}
+.ctl {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  padding: 6px max(16px, 6vw) 22px;
+  border-bottom: 1px solid var(--line);
+}
+label {
+  display: grid;
+  gap: 6px;
+}
+label.b {
+  color: var(--buy);
+}
+label.s {
+  color: var(--sell);
+}
+input {
+  width: 84px;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 22px;
+  padding: 22px max(16px, 6vw);
+}
+.deal {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 22px 24px;
+}
+.deal .k {
+  font: 11px var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--good);
+}
+.deal.none .k {
+  color: var(--bad);
+}
+.deal h1 {
+  font-size: clamp(32px, 4.4vw, 58px);
+  margin: 8px 0 4px;
+}
+.mut {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.meters {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+.meters div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.meters span {
+  display: block;
+  font: 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.meters b {
+  font: 400 34px/1.05 var(--font);
+  letter-spacing: -0.06em;
+}
+.meters b.small2 {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.bc {
+  color: var(--buy);
+}
+.sc {
+  color: var(--sell);
+}
+.fig {
+  margin: 18px 0 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px 18px;
+}
+figcaption {
+  font: 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.fig svg {
+  width: 100%;
+  display: block;
+}
+.gl {
+  stroke: #26272b;
+}
+.ax {
+  font: 11px var(--mono);
+  fill: var(--faint);
+}
+.lg {
+  font: 11.5px var(--mono);
+}
+.lg.b {
+  fill: var(--buy);
+}
+.lg.s {
+  fill: var(--sell);
+}
+.bl,
+.sl {
+  fill: none;
+  stroke-width: 2;
+}
+.bl {
+  stroke: var(--buy);
+}
+.sl {
+  stroke: var(--sell);
+}
+.bd {
+  fill: var(--buy);
+}
+.sd {
+  fill: var(--sell);
+}
+.dealline {
+  stroke: var(--paper);
+  stroke-dasharray: 3 4;
+}
+.dt {
+  font: 12px var(--mono);
+  fill: var(--paper);
+}
+.pf {
+  fill: none;
+  stroke: var(--line-2);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.pp {
+  fill: var(--line-2);
+}
+.nash {
+  fill: var(--bg);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+.dealpt {
+  fill: var(--paper);
+  stroke: var(--bg);
+  stroke-width: 3;
+}
+.chat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+  max-height: calc(100vh - 120px);
+  overflow: auto;
+  position: sticky;
+  top: 16px;
+}
+.chat h2 {
+  font-size: 19px;
+}
+.chat h2 span {
+  font: 11px var(--mono);
+  letter-spacing: 0.04em;
+}
+.m {
+  max-width: 88%;
+  border-radius: 8px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  border: 1px solid;
+}
+.m.seller {
+  border-color: color-mix(in srgb, var(--sell) 45%, transparent);
+  background: color-mix(in srgb, var(--sell) 8%, transparent);
+  margin-left: auto;
+}
+.m.buyer {
+  border-color: color-mix(in srgb, var(--buy) 45%, transparent);
+  background: color-mix(in srgb, var(--buy) 8%, transparent);
+}
+.m.accept {
+  border-color: var(--good);
+  background: color-mix(in srgb, var(--good) 10%, transparent);
+}
+.m.walk {
+  border-color: var(--bad);
+}
+.mh {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font: 10.5px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mh b {
+  font-weight: 400;
+  color: var(--paper);
+}
+.m p {
+  margin: 3px 0;
+  font-size: 14.5px;
+}
+.m code {
+  font: 10px var(--mono);
+  color: var(--faint);
+}
+.tourn {
+  padding: 6px max(16px, 6vw) 60px;
+}
+table {
+  border-collapse: separate;
+  border-spacing: 6px;
+  max-width: 1000px;
+}
+th {
+  border: 0;
+}
+th.b {
+  color: var(--buy);
+}
+th.s {
+  color: var(--sell);
+}
+td {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 12px;
+}
+td b {
+  display: block;
+  font: 400 22px var(--font);
+  letter-spacing: -0.05em;
+}
+td span {
+  font: 11px var(--mono);
+  color: var(--faint);
+}
+tr:hover td:first-child {
+  box-shadow: none;
+}
+.split {
+  display: flex;
+  height: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+  background: #26272b;
+}
+.split .bb {
+  background: var(--buy);
+  flex: var(--ub);
+}
+.split .sb {
+  background: var(--sell);
+  flex: var(--us);
+}
+td.nd {
+  color: var(--bad);
+  font: 12px var(--mono);
+}
+@media (max-width: 1000px) {
+  main {
+    grid-template-columns: 1fr;
+  }
+  .chat {
+    position: static;
+    max-height: none;
+  }
+  .meters {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .tourn {
+    overflow-x: auto;
+  }
+}

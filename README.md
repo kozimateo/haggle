@@ -39,9 +39,24 @@ Each response carries the full hash-chained transcript and `done` once there is 
 
 ```python
 from haggle.engine import Agent, negotiate
-buyer = Agent("buyer", "my-buyer", prefs={"price": (1150, 820), "delivery_days": (30, 5)}, weights={"price": 3, "delivery_days": 1}, style="tit-for-tat")
-seller = Agent("seller", "their-seller", prefs={"price": (880, 1250), "delivery_days": (5, 28)}, weights={"price": 4, "delivery_days": 1}, style="boulware")
-r = negotiate(buyer, seller, "40 laptops")   # r["deal"], r["utility"], r["efficiency"], r["transcript"]
+
+buyer = Agent(
+    "buyer",
+    "my-buyer",
+    prefs={"price": (1150, 820), "delivery_days": (30, 5)},
+    weights={"price": 3, "delivery_days": 1},
+    style="tit-for-tat",
+)
+seller = Agent(
+    "seller",
+    "their-seller",
+    prefs={"price": (880, 1250), "delivery_days": (5, 28)},
+    weights={"price": 4, "delivery_days": 1},
+    style="boulware",
+)
+r = negotiate(
+    buyer, seller, "40 laptops"
+)  # r["deal"], r["utility"], r["efficiency"], r["transcript"]
 ```
 
 `prefs` maps each issue to `(worst acceptable, ideal)`. Utility is 0 at the worst acceptable value and 1 at the ideal.
